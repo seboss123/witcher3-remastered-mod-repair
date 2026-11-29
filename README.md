@@ -76,6 +76,16 @@ python scripts/verify_active_scripts.py "D:\\Games\\The Witcher 3 - Remastered" 
 - `merge`: applies configured decisions through the merger engine. No KDiff3 and no desktop automation.
 - `verify_active_scripts.py`: requires `success: true` with zero errors on the full active loose-script set plus active blob references.
 
+## GUI crash: `Managed paths cannot traverse directory links`
+
+If the stock GUI crashes on launch after Vortex redeploys mods, the embedded blob-merge state references a reparse point. Do not patch the installed merger DLL.
+
+1. Back up `MergeInventory.xml`, `mods.settings`, the merged mod folder, and the linked file.
+2. Find links in the state with `SafePath` (including `.smr-disabled` backups).
+3. For a live link, replace it with a real copy of its exact bytes; verify the hash still matches the manifest.
+4. For a dangling `.smr-disabled` link, remove the link after recording its target.
+5. Verify with the installed engine via reflection: `BlobMergeTransaction.ReadApplied(MergeInventory.xml, modsRoot, MergeInventory.xml)` must return without throwing.
+
 ## Safety rules
 
 - Close The Witcher 3 before merging.
