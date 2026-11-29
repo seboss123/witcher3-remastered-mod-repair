@@ -1,0 +1,11 @@
+.upstream/
+bin/
+obj/
+smr-preview/
+config/merge-config.json
+config/approved/*.ws
+!config/approved/.gitkeep
+*.smr-disabled
+Backup-*/
+*.log
+.DS_Store

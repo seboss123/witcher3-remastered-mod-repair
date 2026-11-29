@@ -1,0 +1,11 @@
+{
+  "mergerDir": "C:\\Tools\\Script Merger Remastered",
+  "targets": ["modCompiledA", "modLooseB"],
+  "decisions": [
+    { "contains": "Type/Class.MethodName", "use": "file", "file": "config/approved/methodName.ws" },
+    { "contains": "Type/Class.OtherMethod", "use": "second" }
+  ],
+  "postEdits": [
+    { "output": "local/modExample.ws", "sourceFile": "config/approved/example.ws" }
+  ]
+}
