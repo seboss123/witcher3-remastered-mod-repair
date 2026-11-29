@@ -261,6 +261,14 @@ internal static class Program
         Console.WriteLine($"Plan blobConflicts={plan.BlobConflicts.Count} sources={plan.Sources.Count} rebuild={plan.RebuildExisting}");
 
         string mode = args.Length > 0 ? args[0] : "scan";
+        if (mode == "delete-merges")
+        {
+            var deletion = new MergeDeletionService(session, host);
+            deletion.DeleteAsync(session.Inventory!.Merges.ToList(), deleteAll: true).GetAwaiter().GetResult();
+            Console.WriteLine("Deleted all registered merges.");
+            return 0;
+        }
+
         if (mode == "conflicts" || mode == "merge")
         {
             var refusal = ScriptMergeService.FindWriteRefusal(plan, selections, host.RetrieveMergedModName()!, session.Inventory.Merges, paths, session.LoadOrder);

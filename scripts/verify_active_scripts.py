@@ -13,16 +13,22 @@ from pathlib import Path
 
 def settings_map(settings: Path):
     result = {}
-    for block in re.split(r"\r?\n\s*\r?\n", settings.read_text(encoding="utf-8-sig")):
-        m = re.search(r"^\[(.+?)\]", block.strip())
-        if not m:
+    name = None
+    for line in settings.read_text(encoding="utf-8-sig").splitlines():
+        header = re.fullmatch(r"\[(.+?)\]", line.strip())
+        if header:
+            name = header.group(1).lower()
+            result[name] = {"enabled": True, "priority": 9999}
             continue
-        enabled = re.search(r"^Enabled=(\d)", block, re.M)
-        priority = re.search(r"^Priority=(\d+)", block, re.M)
-        result[m.group(1)] = {
-            "enabled": enabled.group(1) == "1" if enabled else True,
-            "priority": int(priority.group(1)) if priority else 9999,
-        }
+        if name is None or "=" not in line:
+            continue
+        key, value = line.split("=", 1)
+        key = key.strip().lower()
+        value = value.strip()
+        if key == "enabled":
+            result[name]["enabled"] = value == "1"
+        elif key == "priority" and value.isdigit():
+            result[name]["priority"] = int(value)
     return result
 
 
@@ -42,7 +48,7 @@ def main():
     entries = settings_map(settings)
     winners = {}
     for mod_dir in [p for p in mods.iterdir() if p.is_dir() and p.name.startswith("mod")]:
-        info = entries.get(mod_dir.name, {"enabled": True, "priority": 9999})
+        info = entries.get(mod_dir.name.lower(), {"enabled": True, "priority": 9999})
         if not info["enabled"]:
             continue
         scripts = mod_dir / "content" / "scripts"
@@ -64,7 +70,7 @@ def main():
 
         refs = []
         for mod_dir in [p for p in mods.iterdir() if p.is_dir() and p.name.startswith("mod")]:
-            info = entries.get(mod_dir.name, {"enabled": True, "priority": 9999})
+            info = entries.get(mod_dir.name.lower(), {"enabled": True, "priority": 9999})
             if not info["enabled"]:
                 continue
             refs.extend((mod_dir / "content").glob("*.rsblob"))
